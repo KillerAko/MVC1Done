@@ -10,8 +10,27 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
+        @if (ViewData["FormWarning"] != null)
+        {
+            <div class="alert alert-warning">@ViewData["FormWarning"]</div>
+        }
+
+        @* Debug output: show raw form values when there are model errors *@
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-secondary">
+                <strong>Debug: submitted form values</strong>
+                <ul>
+                @foreach (var k in Context.Request.Form.Keys)
+                {
+                    <li><strong>@k</strong> = @Context.Request.Form[k]</li>
+                }
+                </ul>
+            </div>
+        }
+
         <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="All" class="text-danger"></div>
             <div class="form-group">
                 <label asp-for="Value" class="control-label"></label>
                 <input asp-for="Value" class="form-control" />
@@ -19,11 +38,17 @@
             </div>
             <div class="form-group">
                 <label asp-for="StudentId" class="control-label"></label>
-                <select asp-for="StudentId" class ="form-control" asp-items="ViewBag.StudentId"></select>
+                <select asp-for="StudentId" class ="form-control" asp-items="ViewBag.StudentId">
+                    <option value="">-- Select student --</option>
+                </select>
+                <span asp-validation-for="StudentId" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="SubjectId" class="control-label"></label>
-                <select asp-for="SubjectId" class ="form-control" asp-items="ViewBag.SubjectId"></select>
+                <select asp-for="SubjectId" class ="form-control" asp-items="ViewBag.SubjectId">
+                    <option value="">-- Select subject --</option>
+                </select>
+                <span asp-validation-for="SubjectId" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />

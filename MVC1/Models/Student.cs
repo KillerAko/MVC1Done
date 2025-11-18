@@ -12,7 +12,7 @@ public class Student
     [Required]
     public string LastName { get; set; } = string.Empty;
 
-    public string StudentId { get; set; } = string.Empty;
+    public int StudentId { get; set; }
 
     public string Email { get; set; } = string.Empty;
 

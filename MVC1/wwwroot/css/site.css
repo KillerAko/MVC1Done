@@ -9,7 +9,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem rgba(255,255,255,0.9), 0 0 0 0.25rem #0d6efd;
 }
 
 html {
@@ -19,6 +19,24 @@ html {
 
 body {
   margin-bottom: 60px;
+  background-color: #f8fbff; /* very light blue background */
+  color: #03396c; /* dark blue text */
+}
+
+a {
+  color: #0d6efd;
+}
+
+a:hover {
+  color: #084298;
+}
+
+.navbar .navbar-brand, .navbar .nav-link, .navbar .dropdown-toggle {
+  color: #ffffff !important;
+}
+
+.footer {
+  padding: 1rem 0;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

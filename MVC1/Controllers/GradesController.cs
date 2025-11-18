@@ -6,16 +6,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MVC1.Models;
+using Microsoft.Extensions.Logging;
 
 namespace MVC1.Controllers
 {
     public class GradesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<GradesController> _logger;
 
-        public GradesController(ApplicationDbContext context)
+        public GradesController(ApplicationDbContext context, ILogger<GradesController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // GET: Grades
@@ -48,26 +51,82 @@ namespace MVC1.Controllers
         // GET: Grades/Create
         public IActionResult Create()
         {
-            ViewData["StudentId"] = new SelectList(_context.Students, "Id", "LastName");
-            ViewData["SubjectId"] = new SelectList(_context.Subjects, "Id", "Name");
+            var students = _context.Students
+                .OrderBy(s => s.LastName).ThenBy(s => s.FirstName)
+                .Select(s => new { s.Id, Name = s.LastName + " " + s.FirstName }).ToList();
+            var subjects = _context.Subjects.OrderBy(s => s.Name).ToList();
+
+            ViewData["StudentId"] = new SelectList(students, "Id", "Name");
+            ViewData["SubjectId"] = new SelectList(subjects, "Id", "Name");
+
+            if (!students.Any() || !subjects.Any())
+            {
+                ViewData["FormWarning"] = !students.Any() ? "No students available." : "No subjects available.";
+            }
             return View();
         }
 
         // POST: Grades/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Value,StudentId,SubjectId")] Grade grade)
+        public async Task<IActionResult> Create([FromForm] int? Value, [FromForm] int? StudentId, [FromForm] int? SubjectId)
         {
+            // Log raw form values for diagnosis
+            _logger.LogInformation("Grades Create POST received. Form keys: {Keys}", string.Join(",", Request.Form.Keys));
+            foreach (var key in Request.Form.Keys)
+            {
+                _logger.LogInformation("Form[{Key}] = {Value}", key, Request.Form[key]);
+            }
+
+            var grade = new Grade
+            {
+                Value = Value ?? 0,
+                StudentId = StudentId ?? 0,
+                SubjectId = SubjectId ?? 0
+            };
+
+            // Use validation attributes defined on Grade
+            TryValidateModel(grade);
+
+            if (grade.StudentId == 0)
+            {
+                ModelState.AddModelError("StudentId", "Please select a student.");
+            }
+            if (grade.SubjectId == 0)
+            {
+                ModelState.AddModelError("SubjectId", "Please select a subject.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                foreach (var kv in ModelState)
+                {
+                    foreach (var err in kv.Value.Errors)
+                    {
+                        _logger.LogWarning("ModelState error for {Key}: {Error}", kv.Key, err.ErrorMessage);
+                    }
+                }
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(grade);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Add(grade);
+                    await _context.SaveChangesAsync();
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException ex)
+                {
+                    _logger.LogError(ex, "Error saving grade");
+                    ModelState.AddModelError(string.Empty, "Unable to save changes. Try again, and if the problem persists see your system administrator.");
+                }
             }
-            ViewData["StudentId"] = new SelectList(_context.Students, "Id", "LastName", grade.StudentId);
-            ViewData["SubjectId"] = new SelectList(_context.Subjects, "Id", "Name", grade.SubjectId);
+
+            ViewData["StudentId"] = new SelectList(_context.Students
+                .OrderBy(s => s.LastName).ThenBy(s => s.FirstName)
+                .Select(s => new { s.Id, Name = s.LastName + " " + s.FirstName }).ToList(), "Id", "Name", grade.StudentId);
+            ViewData["SubjectId"] = new SelectList(_context.Subjects.OrderBy(s => s.Name).ToList(), "Id", "Name", grade.SubjectId);
             return View(grade);
         }
 
@@ -91,7 +150,6 @@ namespace MVC1.Controllers
 
         // POST: Grades/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Value,StudentId,SubjectId")] Grade grade)
