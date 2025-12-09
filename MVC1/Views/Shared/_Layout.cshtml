@@ -22,18 +22,14 @@
                     <ul class="navbar-nav flex-grow-1">
                         @if (User.Identity.IsAuthenticated)
                         {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Entities
-                                </a>
-                                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                    <li><a class="dropdown-item" asp-controller="Students" asp-action="Index">Students</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Teachers" asp-action="Index">Teachers</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Groups" asp-action="Index">Groups</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Subjects" asp-action="Index">Subjects</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Grades" asp-action="Index">Grades</a></li>
-                                </ul>
-                            </li>
+                            <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Entities
+                            </a>
+                            <li><a class="dropdown-item" asp-controller="Students" asp-action="Index">Students</a></li>
+                            <li><a class="dropdown-item" asp-controller="Teachers" asp-action="Index">Teachers</a></li>
+                            <li><a class="dropdown-item" asp-controller="Groups" asp-action="Index">Groups</a></li>
+                            <li><a class="dropdown-item" asp-controller="Subjects" asp-action="Index">Subjects</a></li>
+                            <li><a class="dropdown-item" asp-controller="Grades" asp-action="Index">Grades</a></li>
                         }
                     </ul>
                     <partial name="_LoginPartial" />

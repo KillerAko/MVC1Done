@@ -1,0 +1,48 @@
+﻿@HostAddress = https://localhost:7009
+
+# 1. Отримати всіх студентів
+GET {{HostAddress}}/api/students
+Accept: application/json
+
+###
+
+# 2. Отримати одного студента (замініть ID на існуючий)
+GET {{HostAddress}}/api/students/1
+Accept: application/json
+
+###
+
+# 3. Створити нового студента
+POST {{HostAddress}}/api/students
+Content-Type: application/json
+
+{
+  "firstName": "Петро",
+  "lastName": "Коваленко",
+  "email": "petro.kov@example.com",
+  "phone": "+380501234567",
+  "graduationYear": 2025,
+  "specialAccommodations": "None"
+  // GroupId можна не вказувати, або вказати існуючий
+}
+
+###
+
+# 4. Оновити студента (ID в URL має співпадати з ID в JSON)
+PUT {{HostAddress}}/api/students/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "firstName": "Оновлене Ім'я",
+  "lastName": "Прізвище",
+  "email": "update@example.com",
+  "phone": "123",
+  "graduationYear": 2024,
+  "specialAccommodations": "Updated"
+}
+
+###
+
+# 5. Видалити студента
+DELETE {{HostAddress}}/api/students/2
