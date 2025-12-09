@@ -102,7 +102,7 @@ namespace MVC1.Controllers
         {
             if (ModelState.IsValid)
             {
-                // generate a StudentId automatically (format: S000001)
+                // generate a StudentId automatically 
                 student.StudentId = await GenerateNextStudentIdAsync();
 
                 _context.Add(student);
